@@ -1,0 +1,4 @@
+[
+  {"id":"alternative-titles","name":"Alternative Titles","description":"Настройка отображения альтернативных названий в веб-интерфейсе.","author":"nnotwen","manifestURI":"https://raw.githubusercontent.com/nnotwen/n-seanime-extensions/master/plugins/Alternative%20Titles/alternative-titles.json","icon":"https://raw.githubusercontent.com/nnotwen/n-seanime-extensions/master/plugins/Alternative%20Titles/icon.png","type":"plugin","language":"typescript","lang":"multi"},
+  {"id":"shikimorisync","name":"ShikimoriSync","description":"Синхронизация прогресса с Шикимори.","author":"nnotwen","manifestURI":"https://raw.githubusercontent.com/nnotwen/n-seanime-extensions/master/plugins/ShikimoriSync/shikimorisync.json","icon":"https://shikimori.io/favicons/favicon-96x96.png","type":"plugin","language":"typescript","lang":"ru","website":"https://github.com/nnotwen/n-seanime-extensions"}
+]
