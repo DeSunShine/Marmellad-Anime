@@ -22,4 +22,10 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(visible),5)
         self.assertTrue(any(e['type']=='anime-torrent-provider' and e['lang']=='ru' for e in visible))
         self.assertTrue(any(e['type']=='onlinestream-provider' and e['lang']=='ru' for e in visible))
+    def test_first_party(self):
+        root=pathlib.Path('.')
+        entries=json.loads((root/'marketplace.json').read_text())
+        own=json.loads((root/'extensions/titles/manifest.json').read_text())
+        self.assertEqual(len(entries),8)
+        self.assertEqual(next(e for e in entries if e['id']==own['id'])['version'],own['version'])
 if __name__=='__main__':unittest.main()
