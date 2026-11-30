@@ -71,11 +71,16 @@ class VerifiedReader:
                     self.cache[index]=data;self.used+=length
                 return data
             raise IOError("No source supplied the expected verified bytes")
+    def prefer_sources(self,sources):
+        """Explicit handoff after the caller establishes the new source is ready."""
+        sources=tuple(sources)
+        if not sources or not all(callable(s) for s in sources):raise ValueError("No sources")
+        with self.lock:self.sources=sources
     def prepare(self,max_bytes=2*1024*1024):
         """Warm prefix and tail (container indexes) within a fixed budget."""
         limit=min(max_bytes,self.budget,self.rep.size)
-        if limit<self.rep.chunk_size:return 0
-        slots=limit//self.rep.chunk_size
+        if limit<min(self.rep.chunk_size,self.rep.size):return 0
+        slots=max(1,limit//self.rep.chunk_size)
         n=len(self.rep.hashes);indices=[0]
         if slots>=2 and n>1:indices.append(n-1)
         for i in range(1,min(n-1,slots-1)):indices.append(i)
