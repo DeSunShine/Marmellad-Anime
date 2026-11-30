@@ -88,3 +88,42 @@ def switch_allowed(*, alignment, fine_sync_ms, decoded_ready, buffered_seconds, 
     if alignment is None or not all(v is True for v in (decoded_ready,same_audio_verified,timeline_verified)):return False
     if not all(isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v) for v in (fine_sync_ms,buffered_seconds,position_error_ms)):return False
     return abs(fine_sync_ms)<=40 and buffered_seconds>=3 and abs(position_error_ms)<=40
+
+
+@dataclass(frozen=True)
+class FineAlignment:
+    offset_ms: float
+    drift_ms: float
+    min_correlation: float
+
+
+def pcm_for_sync(path, seconds=60, audio_index=0):
+    if not 10<=seconds<=MAX_SECONDS or not isinstance(audio_index,int) or audio_index<0:raise ValueError('Invalid sample request')
+    return np.frombuffer(_decode(path,['-map',f'0:a:{audio_index}','-vn','-ac','1','-ar',str(RATE),'-f','s16le'],seconds),dtype='<i2').astype(float)/32768
+
+
+def refine_audio(a,b,coarse_offset,rate=RATE):
+    """Estimate fine offset and drift at three disjoint anchors. Ambiguity fails closed."""
+    a=np.asarray(a,dtype=float);b=np.asarray(b,dtype=float)
+    if a.ndim!=1 or b.ndim!=1 or not np.isfinite(a).all() or not np.isfinite(b).all():return None
+    if rate!=RATE or not math.isfinite(coarse_offset) or abs(coarse_offset)>20:return None
+    center=round(coarse_offset*rate); radius=round(.35*rate); w=rate
+    lo=max(0,radius-center);hi=min(len(a)-w,len(b)-w-center-radius)
+    if hi-lo<3*w:return None
+    anchors=np.linspace(lo,hi,3).astype(int); offsets=[]; scores=[]
+    for i in anchors:
+        x=a[i:i+w].copy();x-=x.mean();xn=np.linalg.norm(x)
+        if xn<.005*math.sqrt(w):return None
+        j=i+center-radius;y=b[j:j+w+2*radius]
+        nfft=1<<(len(y)+w-2).bit_length()
+        corr=np.fft.irfft(np.fft.rfft(y,nfft)*np.fft.rfft(x[::-1],nfft),nfft)[w-1:len(y)]
+        sy=np.r_[0,np.cumsum(y)];ss=np.r_[0,np.cumsum(y*y)]
+        variance=np.maximum(ss[w:]-ss[:-w]-(sy[w:]-sy[:-w])**2/w,0)
+        vals=corr/(xn*np.maximum(np.sqrt(variance),1e-12))
+        peak=int(np.argmax(vals));score=float(vals[peak]);mask=np.abs(np.arange(len(vals))-peak)>round(.04*rate)
+        second=float(np.max(vals[mask])) if mask.any() else -1
+        if score<.8 or score-second<.05:return None
+        offsets.append((j+peak-i)*1000/rate);scores.append(score)
+    drift=max(offsets)-min(offsets)
+    if drift>20:return None
+    return FineAlignment(float(np.median(offsets)),float(drift),min(scores))
