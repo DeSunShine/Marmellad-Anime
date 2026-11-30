@@ -18,7 +18,7 @@ def apply(base,check=False):
         row=c.execute('select value from auto_select_profiles').fetchall()
         if len(row)!=1:raise RuntimeError('Expected exactly one profile')
         profile=json.loads(row[0][0])
-        if profile.get('maxSize')!='850 MB' or profile.get('batchPreference')!='never':
+        if profile.get('maxSize')!='850 MB' or profile.get('batchPreference') not in ('never','avoid'):
             raise RuntimeError('Unexpected profile; inspect before enabling preload')
         s=c.execute('select enabled,download_dir,add_to_library from torrentstream_settings where id=1').fetchone()
         if not s or s!=(1,str(cache),0):raise RuntimeError('Unexpected stream settings')
