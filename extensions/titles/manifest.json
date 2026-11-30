@@ -1,0 +1,27 @@
+{
+  "id": "marmellad-titles",
+  "name": "Marmellad Titles & Dubs",
+  "version": "0.4.0",
+  "manifestURI": "https://raw.githubusercontent.com/DeSunShine/Marmellad-Anime/main/extensions/titles/manifest.json",
+  "payloadURI": "https://raw.githubusercontent.com/DeSunShine/Marmellad-Anime/main/extensions/titles/provider.js",
+  "language": "javascript",
+  "type": "plugin",
+  "description": "RU/JA/EN names and known Russian dub studios from Shikimori on anime entry pages.",
+  "author": "Marmellad Anime",
+  "lang": "multi",
+  "website": "https://github.com/DeSunShine/Marmellad-Anime",
+  "plugin": {
+    "version": "1",
+    "permissions": {
+      "scopes": [],
+      "allow": {
+        "networkAccess": {
+          "allowedDomains": [
+            "shikimori.io"
+          ],
+          "reasoning": "Read public anime titles and known voice-over studios by exact MAL ID."
+        }
+      }
+    }
+  }
+}
