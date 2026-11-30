@@ -15,5 +15,11 @@ class Tests(unittest.TestCase):
     def test_invalid(self):
         with self.assertRaises(ValueError): rank([self.row('A','x',11)],1)
     def test_manifest(self):
-        entries=json.loads(pathlib.Path('marketplace.json').read_text()); self.assertEqual(len(build(entries)),2)
+        entries=json.loads(pathlib.Path('marketplace.json').read_text()); self.assertEqual(len(build(entries)),7)
+    def test_mobile_catalog_not_empty(self):
+        entries=build(json.loads(pathlib.Path('marketplace.json').read_text()))
+        visible=[e for e in entries if e['type']!='plugin']
+        self.assertEqual(len(visible),5)
+        self.assertTrue(any(e['type']=='anime-torrent-provider' and e['lang']=='ru' for e in visible))
+        self.assertTrue(any(e['type']=='onlinestream-provider' and e['lang']=='ru' for e in visible))
 if __name__=='__main__':unittest.main()
