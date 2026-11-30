@@ -88,5 +88,17 @@
     "lang": "ru",
     "website": "https://github.com/nnotwen/n-seanime-extensions",
     "version": "2.0.1"
+  },
+  {
+    "id": "marmellad-titles",
+    "name": "Marmellad Titles & Dubs",
+    "description": "RU/JA/EN names and known Russian dub studios from Shikimori on anime entry pages.",
+    "author": "Marmellad Anime",
+    "manifestURI": "https://raw.githubusercontent.com/DeSunShine/Marmellad-Anime/main/extensions/titles/manifest.json",
+    "type": "plugin",
+    "language": "javascript",
+    "lang": "multi",
+    "website": "https://github.com/DeSunShine/Marmellad-Anime",
+    "version": "0.4.0"
   }
 ]
