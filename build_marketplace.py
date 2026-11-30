@@ -17,6 +17,8 @@ def build(items):
 if __name__=='__main__':
     with urllib.request.urlopen(UPSTREAM,timeout=20) as r: items=json.load(r)
     selected=build(items)
+    own=json.loads((ROOT/'extensions/titles/manifest.json').read_text(encoding='utf8'))
+    selected.append({k:own[k] for k in FIELDS if k in own})
     for i in selected:
         with urllib.request.urlopen(i['manifestURI'],timeout=20) as r: manifest=json.load(r)
         if any(manifest.get(k)!=i.get(k) for k in ('id','type','version')):
