@@ -1,0 +1,28 @@
+[Unit]
+Description=Marmellad Instant authorized-media catalog
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=marmellad-instant
+StateDirectoryMode=0700
+WorkingDirectory=/opt/marmellad-instant
+ExecStart=/usr/bin/python3 -B /opt/marmellad-instant/run_instant_api.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=64M
+CPUQuota=15%
+TasksMax=24
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
