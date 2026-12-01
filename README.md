@@ -105,3 +105,9 @@ node --test test_instant_player.mjs
 ```
 
 **Рабочий VPS:** тяжёлый медианализ не развёрнут (FFmpeg отсутствует, свободно около 696 МиБ системного диска). Встроенная предзагрузка остаётся в состоянии pending, сервер работает. Сбой фильтрации автоподбора не исправлен в рабочем Seanime. Для надёжного старта нужно продолжать поиск разрешённых кандидатов после пустого результата фильтрации, ограничивать общее время ожидания и возвращать понятную причину отказа, не полагаясь на первые три непроверенных результата. Интеграция в мобильный плеер и измерение реального времени первого кадра остаются отдельными этапами. Не заявлять бесшовность или мгновенный запуск до сквозных тестов.
+
+
+## Independent audio selection v0.7
+`instant_audio.py` builds episode-level catalogs from authorized inspected inventories, preserves separate dub editions, and exposes compatible video variants per chosen dub. Unknown studios and unverified external pairs are reported as unresolved. Manual selection never silently changes video or falls back to another dub; explicit verified pair offsets are applied to the proposed audio position. `instant_preferences.py` persists per-user/per-title choices in SQLite and produces independent audio/video menus. Automatic ranking uses actual supplied reviews, not invented studio scores. No production API, native client integration, or external provider ingestion is included yet.
+
+Verified on the Finnish VPS: 16/16 isolated unit tests (`python3 -m unittest -v test_instant_audio test_instant_preferences.Test`). The live Seanime service remained active. Existing Tenji has a native embedded track menu (Settings → Audio & Subtitles → Audio Tracks in upstream main). For cross-file audio and quality changes, a new authenticated server catalog endpoint and client integration are still required. No claim of exhaustive dubbing coverage or successful mobile switching until end-to-end tests.
